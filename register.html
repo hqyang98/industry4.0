@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工业4.0项目 - 注册界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        /* 背景渐变 - 蓝绿青渐变 */
+        body {
+            background: linear-gradient(to right, #00bcd4, #009688, #4caf50);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* 主容器 */
+        .register-container {
+            width: 800px;
+            height: 450px;
+            display: flex;
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* 左侧信息栏 */
+        .info-panel {
+            width: 40%;
+            background-color: #283593;
+            color: #fff;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .info-panel h2 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .info-panel p {
+            font-size: 14px;
+            line-height: 2.2;
+            margin-bottom: 8px;
+        }
+
+        /* 右侧注册面板 */
+        .register-panel {
+            width: 60%;
+            background-color: #fff;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .register-panel h3 {
+            color: #0288d1;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .register-panel .desc {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 35px;
+            padding: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        /* 用户类型下拉框 */
+        .form-group select {
+            width: 100%;
+            height: 35px;
+            padding: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+            background-color: #fff;
+            cursor: pointer;
+        }
+
+        /* 注册按钮 */
+        .register-btn {
+            width: 100%;
+            height: 40px;
+            background-color: #00c853;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .register-btn:hover {
+            background-color: #00b248;
+        }
+
+        /* 底部链接 */
+        .link-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 12px;
+        }
+
+        .link-group a {
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .login-link {
+            color: #0288d1;
+        }
+
+        .reset-link {
+            color: #d32f2f;
+        }
+
+        /* 版权信息 */
+        .copyright {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            width: 300px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            padding: 10px 15px;
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+
+        .modal-body {
+            padding: 20px 15px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .modal-footer {
+            padding: 10px 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 5px 15px;
+            background-color: #00c853;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        /* 成功弹窗 */
+        .modal-success {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-success .modal-title {
+            color: #00c853;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <!-- 左侧信息面板 -->
+        <div class="info-panel">
+            <h2>工业4.0项目</h2>
+            <p>Web软件应用开发平台</p>
+            <p>竞赛模块:模块c</p>
+            <p>竞赛工位: 01号</p>
+            <p>选手1姓名: xxx</p>
+            <p>选手2姓名: xxx</p>
+            <p id="current-time">日期时间: 2026年03月30日 11:00:00</p>
+        </div>
+
+        <!-- 右侧注册面板 -->
+        <div class="register-panel">
+            <h3>注册界面</h3>
+            <p class="desc">注册并继续使用工业4.0WEB界面</p>
+            
+            <div class="form-group">
+                <label>登录账号</label>
+                <input type="text" id="reg-username" placeholder="登录账号">
+            </div>
+            
+            <div class="form-group">
+                <label>登录密码</label>
+                <input type="password" id="reg-password" placeholder="登录密码">
+            </div>
+            
+            <div class="form-group">
+                <label>用户类型</label>
+                <select id="user-type">
+                    <option value="">选择用户类型</option>
+                    <option value="操作员">操作员</option>
+                    <option value="维修工">维修工</option>
+                    <option value="管理员">管理员</option>
+                </select>
+            </div>
+            
+            <button class="register-btn" id="register-btn">注册</button>
+            
+            <div class="link-group">
+                <a class="login-link" id="login-link">登录界面</a>
+                <a class="reset-link" id="reset-reg-link">重置信息</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册失败弹窗 -->
+    <div class="modal" id="modal-fail">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">注册失败</div>
+            </div>
+            <div class="modal-body" id="fail-message">
+                注册信息不完整！
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" id="close-modal-fail">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册成功弹窗 -->
+    <div class="modal-success" id="modal-success">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">注册成功</div>
+            </div>
+            <div class="modal-body">
+                用户注册成功！
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" id="close-modal-success">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="copyright">©版权归工业4.0项目xx号所有</div>
+
+    <script>
+        // 更新实时时间
+        function updateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hour = String(now.getHours()).padStart(2, '0');
+            const minute = String(now.getMinutes()).padStart(2, '0');
+            const second = String(now.getSeconds()).padStart(2, '0');
+            const timeStr = `日期时间: ${year}年${month}月${day}日 ${hour}:${minute}:${second}`;
+            document.getElementById('current-time').innerText = timeStr;
+        }
+
+        // 验证注册信息
+        function validateRegistration() {
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const userType = document.getElementById('user-type').value;
+            
+            if (!username) {
+                showFailModal('请输入登录账号！');
+                return false;
+            }
+            
+            if (!password) {
+                showFailModal('请输入登录密码！');
+                return false;
+            }
+            
+            if (!userType) {
+                showFailModal('请选择用户类型！');
+                return false;
+            }
+            
+            // 检查用户名是否已存在
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userExists = users.find(user => user.username === username);
+            if (userExists) {
+                showFailModal('该用户名已存在！');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // 显示失败弹窗
+        function showFailModal(message) {
+            document.getElementById('fail-message').innerText = message;
+            document.getElementById('modal-fail').style.display = 'flex';
+        }
+
+        // 显示成功弹窗
+        function showSuccessModal() {
+            document.getElementById('modal-success').style.display = 'flex';
+        }
+
+        // 保存用户信息
+        function saveUser() {
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const userType = document.getElementById('user-type').value;
+            
+            const newUser = {
+                username: username,
+                password: password,
+                userType: userType
+            };
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // 重置注册表单
+        function resetRegistrationForm() {
+            document.getElementById('reg-username').value = '';
+            document.getElementById('reg-password').value = '';
+            document.getElementById('user-type').value = '';
+        }
+
+        // 页面加载完成后初始化
+        window.onload = function() {
+            // 初始化实时时间
+            updateTime();
+            // 每秒更新时间
+            setInterval(updateTime, 1000);
+
+            // 绑定注册按钮点击事件
+            document.getElementById('register-btn').addEventListener('click', function() {
+                if (validateRegistration()) {
+                    saveUser();
+                    showSuccessModal();
+                }
+            });
+            
+            // 绑定重置按钮点击事件
+            document.getElementById('reset-reg-link').addEventListener('click', resetRegistrationForm);
+            
+            // 绑定失败弹窗关闭按钮
+            document.getElementById('close-modal-fail').addEventListener('click', function() {
+                document.getElementById('modal-fail').style.display = 'none';
+            });
+            
+            // 绑定成功弹窗关闭按钮
+            document.getElementById('close-modal-success').addEventListener('click', function() {
+                document.getElementById('modal-success').style.display = 'none';
+            });
+            
+            // 绑定登录链接
+            document.getElementById('login-link').addEventListener('click', function() {
+                window.location.href = 'signup.html';
+            });
+        }
+    </script>
+</body>
+</html>

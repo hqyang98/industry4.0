@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试订单数据生成器</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            padding: 20px;
+            background: linear-gradient(to right, #fff9c4, #fff59d);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #00c853;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #00b248;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>测试订单数据生成器</h1>
+        <p>点击下面的按钮生成测试订单数据，用于验证订单查询功能。</p>
+        
+        <button onclick="generateTestOrders()">生成6条测试订单</button>
+        <button onclick="generateLargeDataset()">生成100+条测试订单</button>
+        <button onclick="clearOrders()">清空所有订单</button>
+        <button onclick="goToQuery()">跳转到订单查询页面</button>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function generateTestOrders() {
+            // 清空现有订单
+            localStorage.removeItem('orders');
+            
+            const testOrders = [
+                {
+                    orderNumber: 'ORD001',
+                    orderType: '10（红色杯体）',
+                    userType: '操作员',
+                    username: 'ZhangSan',
+                    startTime: '2026-04-02 10:30:00',
+                    orderTime: '2026-04-02 10:25:00',
+                    quantity: 5,
+                    priority: '装配优先',
+                    assemblyTime: 30,
+                    drillingTime: 20,
+                    assemblyCount: 3,
+                    drillingCount: 2,
+                    productWeight: 150.50,
+                    electricityUsage: 120,
+                    gasUsage: 50,
+                    orderStatus: '运行中'
+                },
+                {
+                    orderNumber: 'ORD002',
+                    orderType: '01（黑色杯体）',
+                    userType: '维修工',
+                    username: 'LiSi',
+                    startTime: '-',
+                    orderTime: '2026-04-02 09:15:00',
+                    quantity: 3,
+                    priority: '称重优先',
+                    assemblyTime: 25,
+                    drillingTime: 15,
+                    assemblyCount: 2,
+                    drillingCount: 1,
+                    productWeight: 120.00,
+                    electricityUsage: 80,
+                    gasUsage: 30,
+                    orderStatus: '待下发'
+                },
+                {
+                    orderNumber: 'ORD003',
+                    orderType: '10（红色杯体）',
+                    userType: '管理员',
+                    username: 'WangWu',
+                    startTime: '2026-04-02 08:00:00',
+                    orderTime: '2026-04-02 07:50:00',
+                    quantity: 10,
+                    priority: '装配优先',
+                    assemblyTime: 45,
+                    drillingTime: 30,
+                    assemblyCount: 5,
+                    drillingCount: 3,
+                    productWeight: 200.75,
+                    electricityUsage: 200,
+                    gasUsage: 80,
+                    orderStatus: '已完成'
+                },
+                {
+                    orderNumber: 'ORD004',
+                    orderType: '10（红色杯体）',
+                    userType: '操作员',
+                    username: 'ZhangSan',
+                    startTime: '-',
+                    orderTime: '2026-04-02 14:30:00',
+                    quantity: 2,
+                    priority: '装配优先',
+                    assemblyTime: 20,
+                    drillingTime: 15,
+                    assemblyCount: 2,
+                    drillingCount: 1,
+                    productWeight: 130.25,
+                    electricityUsage: 90,
+                    gasUsage: 40,
+                    orderStatus: '待下发'
+                },
+                {
+                    orderNumber: 'ORD005',
+                    orderType: '01（黑色杯体）',
+                    userType: '维修工',
+                    username: 'LiSi',
+                    startTime: '2026-04-02 16:00:00',
+                    orderTime: '2026-04-02 15:45:00',
+                    quantity: 7,
+                    priority: '称重优先',
+                    assemblyTime: 35,
+                    drillingTime: 25,
+                    assemblyCount: 4,
+                    drillingCount: 2,
+                    productWeight: 180.30,
+                    electricityUsage: 150,
+                    gasUsage: 60,
+                    orderStatus: '准备就绪'
+                },
+                {
+                    orderNumber: 'ORD006',
+                    orderType: '10（红色杯体）',
+                    userType: '超级管理员',
+                    username: 'ZheJiang',
+                    startTime: '2026-04-02 12:00:00',
+                    orderTime: '2026-04-02 11:50:00',
+                    quantity: 15,
+                    priority: '装配优先',
+                    assemblyTime: 60,
+                    drillingTime: 40,
+                    assemblyCount: 8,
+                    drillingCount: 5,
+                    productWeight: 250.00,
+                    electricityUsage: 300,
+                    gasUsage: 120,
+                    orderStatus: '已完成'
+                }
+            ];
+            
+            localStorage.setItem('orders', JSON.stringify(testOrders));
+            document.getElementById('result').innerHTML = 
+                '<strong>✅ 6条测试订单数据已生成！</strong><br>' +
+                '包含以下用户的订单：<br>' +
+                '- ZhangSan (2个订单)<br>' +
+                '- LiSi (2个订单)<br>' +
+                '- WangWu (1个订单)<br>' +
+                '- ZheJiang (1个订单)<br><br>' +
+                '现在可以跳转到订单查询页面进行测试。';
+        }
+
+        function generateLargeDataset() {
+            // 清空现有订单
+            localStorage.removeItem('orders');
+            
+            const users = [
+                { username: 'ZhangSan', userType: '操作员' },
+                { username: 'LiSi', userType: '维修工' },
+                { username: 'WangWu', userType: '管理员' },
+                { username: 'ZheJiang', userType: '超级管理员' },
+                { username: 'ChenYi', userType: '操作员' },
+                { username: 'LiuEr', userType: '维修工' },
+                { username: 'ZhaoSan', userType: '管理员' },
+                { username: 'SunSi', userType: '操作员' },
+                { username: 'ZhouWu', userType: '维修工' },
+                { username: 'WuLiu', userType: '管理员' }
+            ];
+            
+            const orderTypes = ['10（红色杯体）', '01（黑色杯体）', '02（蓝色杯体）', '03（绿色杯体）'];
+            const priorities = ['装配优先', '称重优先', '钻孔优先'];
+            const statuses = ['待下发', '准备就绪', '运行中', '已完成'];
+            
+            const largeOrders = [];
+            const startDate = new Date('2026-04-01');
+            
+            // 生成120条订单数据
+            for (let i = 1; i <= 120; i++) {
+                const user = users[Math.floor(Math.random() * users.length)];
+                const orderType = orderTypes[Math.floor(Math.random() * orderTypes.length)];
+                const priority = priorities[Math.floor(Math.random() * priorities.length)];
+                const status = statuses[Math.floor(Math.random() * statuses.length)];
+                
+                // 随机生成数量和时间参数
+                const quantity = Math.floor(Math.random() * 20) + 1;
+                const assemblyTime = Math.floor(Math.random() * 50) + 10;
+                const drillingTime = Math.floor(Math.random() * 40) + 10;
+                const assemblyCount = Math.floor(Math.random() * 8) + 1;
+                const drillingCount = Math.floor(Math.random() * 6) + 1;
+                const productWeight = (Math.random() * 200 + 50).toFixed(2);
+                const electricityUsage = Math.floor(Math.random() * 300) + 50;
+                const gasUsage = Math.floor(Math.random() * 150) + 20;
+                
+                // 生成随机日期时间
+                const orderDate = new Date(startDate);
+                orderDate.setDate(startDate.getDate() + Math.floor(Math.random() * 30));
+                orderDate.setHours(Math.floor(Math.random() * 24));
+                orderDate.setMinutes(Math.floor(Math.random() * 60));
+                const orderTimeString = orderDate.toISOString().replace('T', ' ').substring(0, 16) + ':00';
+                
+                let startTimeString = '-';
+                if (status !== '待下发') {
+                    const startDateTime = new Date(orderDate);
+                    startDateTime.setMinutes(startDateTime.getMinutes() + Math.floor(Math.random() * 60));
+                    startTimeString = startDateTime.toISOString().replace('T', ' ').substring(0, 19);
+                }
+                
+                largeOrders.push({
+                    orderNumber: `ORD${String(i).padStart(3, '0')}`,
+                    orderType: orderType,
+                    userType: user.userType,
+                    username: user.username,
+                    startTime: startTimeString,
+                    orderTime: orderTimeString,
+                    quantity: quantity,
+                    priority: priority,
+                    assemblyTime: assemblyTime,
+                    drillingTime: drillingTime,
+                    assemblyCount: assemblyCount,
+                    drillingCount: drillingCount,
+                    productWeight: parseFloat(productWeight),
+                    electricityUsage: electricityUsage,
+                    gasUsage: gasUsage,
+                    orderStatus: status
+                });
+            }
+            
+            localStorage.setItem('orders', JSON.stringify(largeOrders));
+            document.getElementById('result').innerHTML = 
+                '<strong>✅ 120条测试订单数据已生成！</strong><br>' +
+                '包含10个不同用户的订单数据：<br>' +
+                '- ZhangSan, ChenYi, SunSi (操作员)<br>' +
+                '- LiSi, LiuEr, ZhouWu (维修工)<br>' +
+                '- WangWu, ZhaoSan, WuLiu (管理员)<br>' +
+                '- ZheJiang (超级管理员)<br><br>' +
+                '每个用户都有多条订单，覆盖所有订单状态。<br>' +
+                '现在可以跳转到订单查询页面进行大规模测试。';
+        }
+        
+        function clearOrders() {
+            localStorage.removeItem('orders');
+            document.getElementById('result').innerHTML = '<strong>🗑️ 所有订单数据已清空！</strong>';
+        }
+        
+        function goToQuery() {
+            window.location.href = 'order-query.html';
+        }
+        
+        // 检查是否已登录
+        if (!localStorage.getItem('currentUser')) {
+            // 自动登录超级管理员用于测试
+            localStorage.setItem('currentUser', JSON.stringify({
+                username: 'ZheJiang',
+                userType: '超级管理员'
+            }));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浙江省第三届技能大赛工业4.0项目</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #fff9c4, #fff59d);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* 头部区域 */
+        .header {
+            background-color: #283593;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .welcome-text {
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* 主体布局 */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* 左侧导航栏 */
+        .sidebar {
+            width: 200px;
+            background-color: #f5f5f5;
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item:hover {
+            background-color: #e0e0e0;
+        }
+
+        .nav-item.active {
+            background-color: #283593;
+            color: white;
+        }
+
+        /* 右侧工作区域 */
+        .workspace {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* 用户区域 */
+        .user-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #283593;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .user-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* 生产看板区域 */
+        .dashboard-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .card-title {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* 版权信息 */
+        .copyright {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部区域 -->
+    <div class="header">
+        <h1>浙江省第三届技能大赛工业4.0项目</h1>
+        <div class="user-info">
+            <span class="welcome-text" id="welcome-text">欢迎您，用户</span>
+            <button class="logout-btn" id="logout-btn">退出登录</button>
+        </div>
+    </div>
+
+    <!-- 主体布局 -->
+    <div class="main-container">
+        <!-- 左侧导航栏 -->
+        <div class="sidebar">
+            <a href="index.html" class="nav-item active">首页</a>
+            <a href="#" class="nav-item" id="data-monitoring-link">数据监控</a>
+            <a href="#" class="nav-item" id="orders-link">订单</a>
+            <a href="#" class="nav-item" id="order-query-link">订单查询</a>
+            <a href="#" class="nav-item" id="user-management-link">用户管理</a>
+        </div>
+
+        <!-- 右侧工作区域 -->
+        <div class="workspace">
+            <!-- 用户区域 -->
+            <div class="user-section">
+                <h2 class="section-title">用户信息</h2>
+                <div class="user-details">
+                    <div class="detail-item">
+                        <span class="detail-label">用户名</span>
+                        <span class="detail-value" id="current-username">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">当前时间</span>
+                        <span class="detail-value" id="current-time-display">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">用户类型</span>
+                        <span class="detail-value" id="current-user-type">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 生产看板区域 -->
+            <div class="dashboard-section">
+                <h2 class="section-title">生产看板</h2>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-title">系统运行总产量</div>
+                        <div class="card-value" id="total-production">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title">正品个数</div>
+                        <div class="card-value" id="good-products">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title">废品个数</div>
+                        <div class="card-value" id="defective-products">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="copyright">©版权归工业4.0项目xx号所有</div>
+
+    <script>
+        // 全局变量
+        let currentUser = null;
+
+        // 检查用户是否已登录
+        function checkLogin() {
+            const storedUser = localStorage.getItem('currentUser');
+            if (!storedUser) {
+                // 未登录，跳转到登录页面
+                window.location.href = 'signup.html';
+                return false;
+            }
+            currentUser = JSON.parse(storedUser);
+            return true;
+        }
+
+        // 更新用户信息显示
+        function updateUserDisplay() {
+            if (!currentUser) return;
+            
+            document.getElementById('welcome-text').innerText = `欢迎您，${currentUser.username}`;
+            document.getElementById('current-username').innerText = currentUser.username;
+            document.getElementById('current-user-type').innerText = currentUser.userType;
+        }
+
+        // 更新实时时间
+        function updateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hour = String(now.getHours()).padStart(2, '0');
+            const minute = String(now.getMinutes()).padStart(2, '0');
+            const second = String(now.getSeconds()).padStart(2, '0');
+            const timeStr = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+            document.getElementById('current-time-display').innerText = timeStr;
+        }
+
+        // 根据用户权限设置导航栏可见性
+        function setupNavigation() {
+            const userType = currentUser.userType;
+            
+            // 数据监控 - 所有用户都可以访问
+            document.getElementById('data-monitoring-link').href = 'data-monitoring.html';
+            
+            // 订单 - 操作工、管理员、超级管理员可以访问
+            const ordersLink = document.getElementById('orders-link');
+            if (userType === '操作员' || userType === '管理员' || userType === '超级管理员') {
+                ordersLink.href = 'orders.html';
+                ordersLink.style.display = 'block';
+            } else {
+                ordersLink.style.display = 'none';
+            }
+            
+            // 订单查询 - 管理员、超级管理员可以访问
+            const orderQueryLink = document.getElementById('order-query-link');
+            if (userType === '管理员' || userType === '超级管理员') {
+                orderQueryLink.href = 'order-query.html';
+                orderQueryLink.style.display = 'block';
+            } else {
+                orderQueryLink.style.display = 'none';
+            }
+            
+            // 用户管理 - 管理员、超级管理员可以访问
+            const userManagementLink = document.getElementById('user-management-link');
+            if (userType === '管理员' || userType === '超级管理员') {
+                userManagementLink.href = 'user-management.html';
+                userManagementLink.style.display = 'block';
+            } else {
+                userManagementLink.style.display = 'none';
+            }
+        }
+
+        // 模拟生产数据（实际项目中应从后端获取）
+        function loadProductionData() {
+            // 这里使用随机数据作为示例
+            const total = Math.floor(Math.random() * 1000) + 500;
+            const good = Math.floor(total * 0.95);
+            const defective = total - good;
+            
+            document.getElementById('total-production').innerText = total;
+            document.getElementById('good-products').innerText = good;
+            document.getElementById('defective-products').innerText = defective;
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'signup.html';
+        }
+
+        // 页面加载初始化
+        window.onload = function() {
+            if (!checkLogin()) return;
+            
+            updateUserDisplay();
+            updateTime();
+            setInterval(updateTime, 1000);
+            setupNavigation();
+            loadProductionData();
+            
+            // 绑定退出登录事件
+            document.getElementById('logout-btn').addEventListener('click', logout);
+        }
+    </script>
+</body>
+</html>

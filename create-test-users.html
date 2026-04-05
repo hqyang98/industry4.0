@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建测试用户</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            padding: 20px;
+            background: linear-gradient(to right, #fff9c4, #fff59d);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #00c853;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #00b248;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>创建测试用户</h1>
+        <p>点击下面的按钮创建测试用户，用于验证密码重置功能。</p>
+        
+        <button onclick="createTestUsers()">创建测试用户 (LiSi, WangWu, ZhangSan)</button>
+        <button onclick="goToUserManagement()">跳转到用户管理页面</button>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function createTestUsers() {
+            // 确保超级管理员存在
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            const superAdminExists = users.find(user => user.username === 'ZheJiang');
+            if (!superAdminExists) {
+                users.unshift({
+                    username: 'ZheJiang',
+                    password: 'admin',
+                    userType: '超级管理员'
+                });
+            }
+            
+            // 添加测试用户
+            const testUsers = [
+                { username: 'LiSi', password: 'password123', userType: '维修工' },
+                { username: 'WangWu', password: 'password456', userType: '管理员' },
+                { username: 'ZhangSan', password: 'password789', userType: '操作员' }
+            ];
+            
+            // 避免重复添加
+            testUsers.forEach(testUser => {
+                const exists = users.find(user => user.username === testUser.username);
+                if (!exists) {
+                    users.push(testUser);
+                }
+            });
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            document.getElementById('result').innerHTML = 
+                '<strong>✅ 测试用户已创建！</strong><br>' +
+                '用户名和初始密码：<br>' +
+                '- LiSi / password123<br>' +
+                '- WangWu / password456<br>' +
+                '- ZhangSan / password789<br><br>' +
+                '现在可以跳转到用户管理页面测试密码重置功能。';
+        }
+        
+        function goToUserManagement() {
+            // 自动登录超级管理员
+            localStorage.setItem('currentUser', JSON.stringify({
+                username: 'ZheJiang',
+                userType: '超级管理员'
+            }));
+            window.location.href = 'user-management.html';
+        }
+        
+        // 检查是否已登录，如果没有则自动登录超级管理员
+        if (!localStorage.getItem('currentUser')) {
+            localStorage.setItem('currentUser', JSON.stringify({
+                username: 'ZheJiang',
+                userType: '超级管理员'
+            }));
+        }
+    </script>
+</body>
+</html>

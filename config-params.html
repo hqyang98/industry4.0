@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配置加工参数 - 浙江省第三届技能大赛工业4.0项目</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #fff9c4, #fff59d);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            color: #283593;
+            font-weight: bold;
+        }
+
+        /* 表单组 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        /* 按钮样式 */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #00c853;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #00b248;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-disabled {
+            background-color: #ccc !important;
+            cursor: not-allowed !important;
+        }
+
+        /* 工艺顺序说明 */
+        .process-info {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .process-info h3 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        /* 版权信息 */
+        .copyright {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: rgba(0,0,0,0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>配置加工参数</h1>
+        </div>
+        
+        <div class="process-info" id="process-info">
+            <h3>工艺执行顺序说明</h3>
+            <p id="process-description">请先选择工序优先级以查看工艺执行顺序</p>
+        </div>
+        
+        <form id="config-params-form">
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label>装配时间<span style="color: #666;">(秒)</span></label>
+                        <input type="number" id="assembly-time" min="1" max="9" value="0">
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label>钻孔时间<span style="color: #666;">(秒)</span></label>
+                        <input type="number" id="drilling-time" min="1" max="9" value="0">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label>装配次数<span style="color: #666;">(次)</span></label>
+                        <input type="number" id="assembly-count" min="1" max="9" value="0">
+                    </div>
+                </div>
+                <div class="form-col">
+                    <div class="form-group">
+                        <label>钻孔次数<span style="color: #666;">(次)</span></label>
+                        <input type="number" id="drilling-count" min="1" max="9" value="0">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>产品重量<span style="color: #666;">(克)</span></label>
+                <input type="number" id="product-weight" step="0.01" min="0.00" max="50.00" value="0.00">
+            </div>
+            
+            <div class="button-group">
+                <button type="button" class="btn btn-secondary" id="close-btn">关闭窗口</button>
+                <button type="button" class="btn btn-primary btn-disabled" id="submit-btn" disabled>提交订单</button>
+            </div>
+        </form>
+        
+        <div class="copyright">©版权归工业4.0项目xx号所有</div>
+    </div>
+
+    <script>
+        // 获取URL参数
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                userType: params.get('userType'),
+                username: params.get('username'),
+                orderNumber: params.get('orderNumber'),
+                orderType: params.get('orderType'),
+                startTime: params.get('startTime'),
+                quantity: params.get('quantity'),
+                priority: params.get('priority')
+            };
+        }
+
+        // 更新工艺顺序说明
+        function updateProcessInfo(priority) {
+            const processDescription = document.getElementById('process-description');
+            if (priority === '装配优先') {
+                processDescription.innerHTML = '工艺执行顺序：<br>1. 装配工艺 → 2. 称重工艺 → 3. 钻孔工艺<br><br>系统将按照此顺序执行加工任务。';
+            } else if (priority === '称重优先') {
+                processDescription.innerHTML = '工艺执行顺序：<br>1. 称重工艺 → 2. 装配工艺 → 3. 钻孔工艺<br><br>系统将按照此顺序执行加工任务。';
+            } else {
+                processDescription.innerHTML = '请先选择工序优先级以查看工艺执行顺序';
+            }
+        }
+
+        // 验证加工参数
+        function validateConfigParams() {
+            const assemblyTime = parseInt(document.getElementById('assembly-time').value) || 0;
+            const drillingTime = parseInt(document.getElementById('drilling-time').value) || 0;
+            const assemblyCount = parseInt(document.getElementById('assembly-count').value) || 0;
+            const drillingCount = parseInt(document.getElementById('drilling-count').value) || 0;
+            const productWeight = parseFloat(document.getElementById('product-weight').value) || 0;
+            
+            // 验证所有参数是否在有效范围内
+            const isValid = 
+                assemblyTime >= 1 && assemblyTime <= 9 &&
+                drillingTime >= 1 && drillingTime <= 9 &&
+                assemblyCount >= 1 && assemblyCount <= 9 &&
+                drillingCount >= 1 && drillingCount <= 9 &&
+                productWeight >= 0.00 && productWeight <= 50.00;
+            
+            return isValid;
+        }
+
+        // 更新提交按钮状态
+        function updateSubmitButtonState() {
+            const submitBtn = document.getElementById('submit-btn');
+            if (validateConfigParams()) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('btn-disabled');
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('btn-disabled');
+            }
+        }
+
+        // 初始化页面
+        function initPage() {
+            const params = getUrlParams();
+            
+            // 更新工艺顺序说明
+            updateProcessInfo(params.priority);
+            
+            // 绑定事件
+            document.getElementById('close-btn').addEventListener('click', function() {
+                window.close();
+            });
+            
+            document.getElementById('submit-btn').addEventListener('click', function() {
+                if (validateConfigParams()) {
+                    // 构建完整的订单数据
+                    const finalOrderData = {
+                        orderNumber: params.orderNumber,
+                        orderType: params.orderType,
+                        userType: params.userType,
+                        username: params.username,
+                        startTime: params.startTime,
+                        quantity: params.quantity,
+                        priority: params.priority,
+                        assemblyTime: document.getElementById('assembly-time').value,
+                        drillingTime: document.getElementById('drilling-time').value,
+                        assemblyCount: document.getElementById('assembly-count').value,
+                        drillingCount: document.getElementById('drilling-count').value,
+                        productWeight: document.getElementById('product-weight').value
+                    };
+                    
+                    // 基于加工参数计算用电量和用气量
+                    const assemblyTime = parseInt(finalOrderData.assemblyTime) || 0;
+                    const drillingTime = parseInt(finalOrderData.drillingTime) || 0;
+                    const assemblyCount = parseInt(finalOrderData.assemblyCount) || 0;
+                    const drillingCount = parseInt(finalOrderData.drillingCount) || 0;
+                    const quantity = parseInt(finalOrderData.quantity) || 0;
+                    
+                    // 用电量计算公式：装配时间*装配次数*数量 + 钻孔时间*钻孔次数*数量 + 基础用电量
+                    const electricityUsage = Math.floor(
+                        (assemblyTime * assemblyCount + drillingTime * drillingCount) * quantity * 0.8 + 30
+                    );
+                    
+                    // 用气量计算公式：装配次数*数量 + 钻孔次数*数量 + 基础用气量
+                    const gasUsage = Math.floor(
+                        (assemblyCount + drillingCount) * quantity * 1.2 + 15
+                    );
+                    
+                    const newOrder = {
+                        ...finalOrderData,
+                        orderStatus: '待下发',
+                        orderTime: new Date().toISOString().slice(0, 19).replace('T', ' '),
+                        electricityUsage: electricityUsage,
+                        gasUsage: gasUsage
+                    };
+                    
+                    // 保存到localStorage
+                    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+                    orders.push(newOrder);
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                    
+                    // 显示成功消息并关闭窗口
+                    alert('订单已成功提交！');
+                    window.close();
+                }
+            });
+            
+            // 输入验证
+            ['assembly-time', 'drilling-time', 'assembly-count', 'drilling-count', 'product-weight'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateSubmitButtonState);
+            });
+        }
+
+        // 页面加载
+        window.onload = function() {
+            const params = getUrlParams();
+            if (!params.userType || !params.username) {
+                alert('请先登录系统！');
+                window.location.href = 'signup.html';
+                return;
+            }
+            
+            initPage();
+        }
+    </script>
+</body>
+</html>

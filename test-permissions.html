@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>权限测试页面</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            padding: 20px;
+            background: linear-gradient(to right, #fff9c4, #fff59d);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #00c853;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #00b248;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>权限测试页面</h1>
+        <p>点击下面的按钮测试不同用户的权限。</p>
+        
+        <h3>超级管理员 (ZheJiang)</h3>
+        <button onclick="loginAsSuperAdmin()">使用 ZheJiang 登录</button>
+        
+        <h3>管理员 (GM)</h3>
+        <button onclick="loginAsAdmin()">使用 GM 登录</button>
+        
+        <h3>测试功能</h3>
+        <button onclick="goToUserManagement()">跳转到用户管理</button>
+        <button onclick="goToOrderQuery()">跳转到订单查询</button>
+        <button onclick="clearStorage()">清空所有数据</button>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        function loginAsSuperAdmin() {
+            localStorage.setItem('currentUser', JSON.stringify({
+                username: 'ZheJiang',
+                userType: '超级管理员'
+            }));
+            // 确保用户存在
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            const superAdminExists = users.find(user => user.username === 'ZheJiang');
+            if (!superAdminExists) {
+                users.unshift({
+                    username: 'ZheJiang',
+                    password: 'admin',
+                    userType: '超级管理员'
+                });
+            }
+            const adminExists = users.find(user => user.username === 'GM');
+            if (!adminExists) {
+                users.unshift({
+                    username: 'GM',
+                    password: '2024',
+                    userType: '管理员'
+                });
+            }
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            document.getElementById('result').innerHTML = 
+                '<strong>✅ 已登录为超级管理员 ZheJiang</strong><br>' +
+                '权限：可以访问所有页面，可以编辑/重置/删除所有用户（除了ZheJiang和GM）';
+        }
+        
+        function loginAsAdmin() {
+            localStorage.setItem('currentUser', JSON.stringify({
+                username: 'GM',
+                userType: '管理员'
+            }));
+            // 确保用户存在
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            const superAdminExists = users.find(user => user.username === 'ZheJiang');
+            if (!superAdminExists) {
+                users.unshift({
+                    username: 'ZheJiang',
+                    password: 'admin',
+                    userType: '超级管理员'
+                });
+            }
+            const adminExists = users.find(user => user.username === 'GM');
+            if (!adminExists) {
+                users.unshift({
+                    username: 'GM',
+                    password: '2024',
+                    userType: '管理员'
+                });
+            }
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            document.getElementById('result').innerHTML = 
+                '<strong>✅ 已登录为管理员 GM</strong><br>' +
+                '权限：可以访问所有页面，但不能访问用户管理页面，不能编辑/重置用户信息';
+        }
+        
+        function goToUserManagement() {
+            window.location.href = 'user-management.html';
+        }
+        
+        function goToOrderQuery() {
+            window.location.href = 'order-query.html';
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            document.getElementById('result').innerHTML = '<strong>🗑️ 所有数据已清空！</strong>';
+        }
+    </script>
+</body>
+</html>

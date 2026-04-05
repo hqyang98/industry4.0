@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浙江省第三届技能大赛工业4.0项目 - 订单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #fff9c4, #fff59d);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* 头部区域 */
+        .header {
+            background-color: #283593;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .welcome-text {
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* 主体布局 */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* 左侧导航栏 */
+        .sidebar {
+            width: 200px;
+            background-color: #f5f5f5;
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item:hover {
+            background-color: #e0e0e0;
+        }
+
+        .nav-item.active {
+            background-color: #283593;
+            color: white;
+        }
+
+        /* 右侧工作区域 */
+        .workspace {
+            flex: 1;
+            padding: 30px;
+        }
+
+        /* 订单主区域 */
+        .orders-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #283593;
+            margin-bottom: 20px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .add-order-btn {
+            background-color: #00c853;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .add-order-btn:hover {
+            background-color: #00b248;
+        }
+
+        /* 订单表格 */
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .orders-table th,
+        .orders-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .orders-table th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .orders-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .delete-btn {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .delete-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            width: 500px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #283593;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: #00c853;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #00b248;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-danger {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #b71c1c;
+        }
+
+        /* 表单组 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 35px;
+            padding: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        /* 配置参数按钮状态 */
+        .config-btn-disabled {
+            background-color: #ccc !important;
+            cursor: not-allowed !important;
+        }
+
+        /* 版权信息 */
+        .copyright {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部区域 -->
+    <div class="header">
+        <h1>浙江省第三届技能大赛工业4.0项目</h1>
+        <div class="user-info">
+            <span class="welcome-text" id="welcome-text">欢迎您，用户</span>
+            <button class="logout-btn" id="logout-btn">退出登录</button>
+        </div>
+    </div>
+
+    <!-- 主体布局 -->
+    <div class="main-container">
+        <!-- 左侧导航栏 -->
+        <div class="sidebar">
+            <a href="index.html" class="nav-item">首页</a>
+            <a href="data-monitoring.html" class="nav-item">数据监控</a>
+            <a href="orders.html" class="nav-item active">订单</a>
+            <a href="#" class="nav-item" id="order-query-link">订单查询</a>
+            <a href="#" class="nav-item" id="user-management-link">用户管理</a>
+        </div>
+
+        <!-- 右侧工作区域 -->
+        <div class="workspace">
+            <!-- 订单主区域 -->
+            <div class="orders-section">
+                <div class="section-title">
+                    <span>订单管理</span>
+                    <button class="add-order-btn" id="add-order-btn">新增订单</button>
+                </div>
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>订单编号</th>
+                            <th>订单类型</th>
+                            <th>用户类型</th>
+                            <th>用户名</th>
+                            <th>启动时间</th>
+                            <th>下单时间</th>
+                            <th>数量(个)</th>
+                            <th>优先级</th>
+                            <th>订单状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-tbody">
+                        <!-- 示例待下发订单 -->
+                        <tr>
+                            <td>ORD004</td>
+                            <td>10（红色杯体）</td>
+                            <td>操作员</td>
+                            <td>ZhangSan</td>
+                            <td>-</td>
+                            <td>2026-04-02 14:30:00</td>
+                            <td>2</td>
+                            <td>装配优先</td>
+                            <td>待下发</td>
+                            <td><button class="delete-btn" onclick="deleteOrder('ORD004')">删除</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增订单弹窗 -->
+    <div class="modal" id="add-order-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">新增订单</div>
+                <button class="modal-btn btn-secondary" id="close-add-order">关闭窗口</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>订单编号</label>
+                    <input type="text" id="order-number" readonly>
+                </div>
+                <div class="form-group">
+                    <label>订单类型</label>
+                    <select id="order-type">
+                        <option value="">请选择订单类型</option>
+                        <option value="10（红色杯体）">10（红色杯体）</option>
+                        <option value="01（黑色杯体）">01（黑色杯体）</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>用户类型</label>
+                    <input type="text" id="user-type" readonly>
+                </div>
+                <div class="form-group">
+                    <label>用户名称</label>
+                    <input type="text" id="username" readonly>
+                </div>
+                <div class="form-group">
+                    <label>启动时间</label>
+                    <input type="datetime-local" id="start-time">
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="quantity" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>工序优先级</label>
+                    <select id="priority">
+                        <option value="">请选择优先级</option>
+                        <option value="装配优先">装配优先</option>
+                        <option value="称重优先">称重优先</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-secondary" id="cancel-add-order">关闭窗口</button>
+                <button class="modal-btn btn-primary config-btn-disabled" id="config-params-btn" disabled>配置参数</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 配置加工参数弹窗 -->
+    <div class="modal" id="config-params-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">配置加工参数</div>
+                <button class="modal-btn btn-secondary" id="close-config-params">关闭窗口</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-col">
+                         <div class="form-group">
+                             <label>装配时间<span style="color: #666;">(秒)</span></label>
+                             <input type="number" id="assembly-time" min="1" max="9" value="0">
+                         </div>
+                    </div>
+                    <div class="form-col">
+                         <div class="form-group">
+                             <label>钻孔时间<span style="color: #666;">(秒)</span></label>
+                             <input type="number" id="drilling-time" min="1" max="9" value="0">
+                         </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                         <div class="form-group">
+                             <label>装配次数<span style="color: #666;">(次)</span></label>
+                             <input type="number" id="assembly-count" min="1" max="9" value="0">
+                         </div>
+                    </div>
+                    <div class="form-col">
+                         <div class="form-group">
+                             <label>钻孔次数<span style="color: #666;">(次)</span></label>
+                             <input type="number" id="drilling-count" min="1" max="9" value="0">
+                         </div>
+                    </div>
+                </div>
+                     <div class="form-group">
+                         <label>产品重量<span style="color: #666;">(克)</span></label>
+                         <input type="number" id="product-weight" step="0.01" min="0.00" max="50.00" value="0.00">
+                     </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-secondary" id="back-to-order">返回上一步</button>
+                <button class="modal-btn btn-primary submit-btn-disabled" id="submit-order-btn" disabled>提交订单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 订单信息确认弹窗 -->
+    <div class="modal" id="confirm-order-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">新增订单信息确认</div>
+                <button class="modal-btn btn-secondary" id="close-confirm-order">关闭窗口</button>
+            </div>
+            <div class="modal-body" id="confirm-order-body">
+                <!-- 订单信息将在这里显示 -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-secondary" id="back-to-config">返回上一步</button>
+                <button class="modal-btn btn-primary" id="confirm-order">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下单成功弹窗 -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">下单成功</div>
+            </div>
+            <div class="modal-body">
+                订单已成功提交！
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-primary" id="close-success">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除成功弹窗 -->
+    <div class="modal" id="delete-success-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">删除成功</div>
+            </div>
+            <div class="modal-body">
+                订单已成功删除！
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-primary" id="close-delete-success">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="copyright">©版权归工业4.0项目xx号所有</div>
+
+    <script>
+        // 全局变量
+        let currentUser = null;
+        let currentOrderData = null;
+
+        // 检查用户是否已登录
+        function checkLogin() {
+            const storedUser = localStorage.getItem('currentUser');
+            if (!storedUser) {
+                // 未登录，跳转到登录页面
+                window.location.href = 'signup.html';
+                return false;
+            }
+            currentUser = JSON.parse(storedUser);
+            return true;
+        }
+
+        // 更新用户信息显示
+        function updateUserDisplay() {
+            if (!currentUser) return;
+            
+            document.getElementById('welcome-text').innerText = `欢迎您，${currentUser.username}`;
+        }
+
+        // 根据用户权限设置导航栏可见性
+        function setupNavigation() {
+            const userType = currentUser.userType;
+            
+            // 数据监控 - 所有用户都可以访问
+            
+            // 订单查询 - 管理员、超级管理员可以访问
+            const orderQueryLink = document.getElementById('order-query-link');
+            if (userType === '管理员' || userType === '超级管理员') {
+                orderQueryLink.href = 'order-query.html';
+                orderQueryLink.style.display = 'block';
+            } else {
+                orderQueryLink.style.display = 'none';
+            }
+            
+            // 用户管理 - 仅超级管理员可以访问（GM管理员不能访问用户管理）
+            const userManagementLink = document.getElementById('user-management-link');
+            if (userType === '超级管理员') {
+                userManagementLink.href = 'user-management.html';
+                userManagementLink.style.display = 'block';
+            } else {
+                userManagementLink.style.display = 'none';
+            }
+        }
+
+        // 生成订单编号
+        function generateOrderNumber() {
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            let lastNumber = 0;
+            if (orders.length > 0) {
+                const lastOrder = orders[orders.length - 1];
+                const match = lastOrder.orderNumber.match(/ORD(\d+)/);
+                if (match) {
+                    lastNumber = parseInt(match[1]);
+                }
+            }
+            return `ORD${String(lastNumber + 1).padStart(3, '0')}`;
+        }
+
+        // 验证新增订单表单
+        function validateAddOrderForm() {
+            const orderType = document.getElementById('order-type').value;
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            const priority = document.getElementById('priority').value;
+            
+            return orderType && quantity > 0 && priority;
+        }
+
+        // 更新配置参数按钮状态
+        function updateConfigButtonState() {
+            const configBtn = document.getElementById('config-params-btn');
+            if (validateAddOrderForm()) {
+                configBtn.disabled = false;
+                configBtn.classList.remove('config-btn-disabled');
+                configBtn.style.backgroundColor = '#00c853'; // 绿色
+            } else {
+                configBtn.disabled = true;
+                configBtn.classList.add('config-btn-disabled');
+                configBtn.style.backgroundColor = '#ccc'; // 浅灰色
+            }
+        }
+
+        // 验证加工参数
+        function validateConfigParams() {
+            const assemblyTime = parseInt(document.getElementById('assembly-time').value) || 0;
+            const drillingTime = parseInt(document.getElementById('drilling-time').value) || 0;
+            const assemblyCount = parseInt(document.getElementById('assembly-count').value) || 0;
+            const drillingCount = parseInt(document.getElementById('drilling-count').value) || 0;
+            const productWeight = parseFloat(document.getElementById('product-weight').value) || 0;
+            
+            // 验证所有参数是否在有效范围内且不为初始值0
+            const isValid = 
+                assemblyTime >= 1 && assemblyTime <= 9 &&
+                drillingTime >= 1 && drillingTime <= 9 &&
+                assemblyCount >= 1 && assemblyCount <= 9 &&
+                drillingCount >= 1 && drillingCount <= 9 &&
+                productWeight >= 0.00 && productWeight <= 50.00;
+            
+            // 确保所有参数都已设置（不能为0，除了产品重量可以为0.00）
+            const allParamsSet = 
+                assemblyTime > 0 &&
+                drillingTime > 0 &&
+                assemblyCount > 0 &&
+                drillingCount > 0;
+            
+            return isValid && allParamsSet;
+        }
+
+        // 更新提交订单按钮状态
+        function updateSubmitButtonState() {
+            const submitBtn = document.getElementById('submit-order-btn');
+            if (validateConfigParams()) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('submit-btn-disabled');
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('submit-btn-disabled');
+            }
+        }
+
+        // 显示订单信息确认
+        function showConfirmOrder() {
+            const orderData = {
+                orderNumber: document.getElementById('order-number').value,
+                orderType: document.getElementById('order-type').value,
+                userType: document.getElementById('user-type').value,
+                username: document.getElementById('username').value,
+                startTime: document.getElementById('start-time').value,
+                quantity: document.getElementById('quantity').value,
+                priority: document.getElementById('priority').value,
+                assemblyTime: document.getElementById('assembly-time').value,
+                drillingTime: document.getElementById('drilling-time').value,
+                assemblyCount: document.getElementById('assembly-count').value,
+                drillingCount: document.getElementById('drilling-count').value,
+                productWeight: document.getElementById('product-weight').value
+            };
+            
+            currentOrderData = orderData;
+            
+            let confirmHtml = `
+                <p><strong>订单编号:</strong> ${orderData.orderNumber}</p>
+                <p><strong>订单类型:</strong> ${orderData.orderType}</p>
+                <p><strong>用户类型:</strong> ${orderData.userType}</p>
+                <p><strong>用户名:</strong> ${orderData.username}</p>
+                <p><strong>启动时间:</strong> ${orderData.startTime || '-'}</p>
+                <p><strong>数量:</strong> ${orderData.quantity} 个</p>
+                <p><strong>优先级:</strong> ${orderData.priority}</p>
+                <p><strong>装配时间:</strong> ${orderData.assemblyTime} 秒</p>
+                <p><strong>钻孔时间:</strong> ${orderData.drillingTime} 秒</p>
+                <p><strong>装配次数:</strong> ${orderData.assemblyCount} 次</p>
+                <p><strong>钻孔次数:</strong> ${orderData.drillingCount} 次</p>
+                <p><strong>产品重量:</strong> ${orderData.productWeight} 克</p>
+            `;
+            
+            document.getElementById('confirm-order-body').innerHTML = confirmHtml;
+            document.getElementById('add-order-modal').style.display = 'none';
+            document.getElementById('config-params-modal').style.display = 'none';
+            document.getElementById('confirm-order-modal').style.display = 'flex';
+        }
+
+        // 保存订单
+        function saveOrder() {
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            
+            // 基于加工参数计算用电量和用气量
+            const assemblyTime = parseInt(currentOrderData.assemblyTime) || 0;
+            const drillingTime = parseInt(currentOrderData.drillingTime) || 0;
+            const assemblyCount = parseInt(currentOrderData.assemblyCount) || 0;
+            const drillingCount = parseInt(currentOrderData.drillingCount) || 0;
+            const quantity = parseInt(currentOrderData.quantity) || 0;
+            
+            // 用电量计算公式：装配时间*装配次数*数量 + 钻孔时间*钻孔次数*数量 + 基础用电量
+            const electricityUsage = Math.floor(
+                (assemblyTime * assemblyCount + drillingTime * drillingCount) * quantity * 0.8 + 30
+            );
+            
+            // 用气量计算公式：装配次数*数量 + 钻孔次数*数量 + 基础用气量
+            const gasUsage = Math.floor(
+                (assemblyCount + drillingCount) * quantity * 1.2 + 15
+            );
+            
+            const newOrder = {
+                ...currentOrderData,
+                orderStatus: '待下发',
+                orderTime: new Date().toISOString().slice(0, 19).replace('T', ' '),
+                electricityUsage: electricityUsage,
+                gasUsage: gasUsage
+            };
+            orders.push(newOrder);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // 关闭确认弹窗，显示成功弹窗
+            document.getElementById('confirm-order-modal').style.display = 'none';
+            document.getElementById('success-modal').style.display = 'flex';
+            
+            // 重新加载订单列表（这里简化处理，实际应刷新表格）
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+        // 删除订单
+        function deleteOrder(orderId) {
+            if (confirm('确定要删除此订单吗？')) {
+                const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+                const updatedOrders = orders.filter(order => order.orderNumber !== orderId);
+                localStorage.setItem('orders', JSON.stringify(updatedOrders));
+                
+                // 显示删除成功弹窗
+                document.getElementById('delete-success-modal').style.display = 'flex';
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            }
+        }
+
+        // 初始化新增订单表单
+        function initAddOrderForm() {
+            document.getElementById('order-number').value = generateOrderNumber();
+            document.getElementById('user-type').value = currentUser.userType;
+            document.getElementById('username').value = currentUser.username;
+            
+            // 重置所有输入
+            document.getElementById('order-type').value = '';
+            document.getElementById('start-time').value = '';
+            document.getElementById('quantity').value = '0';
+            document.getElementById('priority').value = '';
+            document.getElementById('assembly-time').value = '0';
+            document.getElementById('drilling-time').value = '0';
+            document.getElementById('assembly-count').value = '0';
+            document.getElementById('drilling-count').value = '0';
+            document.getElementById('product-weight').value = '0.00';
+            
+            // 重置按钮状态
+            document.getElementById('config-params-btn').disabled = true;
+            document.getElementById('config-params-btn').classList.add('config-btn-disabled');
+            document.getElementById('submit-order-btn').disabled = true;
+            document.getElementById('submit-order-btn').classList.add('submit-btn-disabled');
+        }
+
+        // 绑定事件监听器
+        function bindEventListeners() {
+            // 新增订单按钮
+            document.getElementById('add-order-btn').addEventListener('click', function() {
+                initAddOrderForm();
+                document.getElementById('add-order-modal').style.display = 'flex';
+            });
+            
+            // 关闭新增订单弹窗
+            document.getElementById('close-add-order').addEventListener('click', function() {
+                document.getElementById('add-order-modal').style.display = 'none';
+            });
+            
+            document.getElementById('cancel-add-order').addEventListener('click', function() {
+                document.getElementById('add-order-modal').style.display = 'none';
+            });
+            
+            // 表单输入验证
+            ['order-type', 'quantity', 'priority'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateConfigButtonState);
+            });
+            
+            // 配置参数按钮
+            document.getElementById('config-params-btn').addEventListener('click', function() {
+                document.getElementById('add-order-modal').style.display = 'none';
+                document.getElementById('config-params-modal').style.display = 'flex';
+            });
+            
+            // 返回上一步
+            document.getElementById('back-to-order').addEventListener('click', function() {
+                document.getElementById('config-params-modal').style.display = 'none';
+                document.getElementById('add-order-modal').style.display = 'flex';
+            });
+            
+            // 加工参数输入验证和自动限制
+            document.getElementById('assembly-time').addEventListener('input', function() {
+                let value = parseInt(this.value) || 0;
+                // 只有当用户输入了非零值时才应用限制
+                if (value !== 0) {
+                    if (value < 1) value = 1;
+                    if (value > 9) value = 9;
+                    this.value = value;
+                }
+                updateSubmitButtonState();
+            });
+            
+            document.getElementById('drilling-time').addEventListener('input', function() {
+                let value = parseInt(this.value) || 0;
+                // 只有当用户输入了非零值时才应用限制
+                if (value !== 0) {
+                    if (value < 1) value = 1;
+                    if (value > 9) value = 9;
+                    this.value = value;
+                }
+                updateSubmitButtonState();
+            });
+            
+            document.getElementById('assembly-count').addEventListener('input', function() {
+                let value = parseInt(this.value) || 0;
+                // 只有当用户输入了非零值时才应用限制
+                if (value !== 0) {
+                    if (value < 1) value = 1;
+                    if (value > 9) value = 9;
+                    this.value = value;
+                }
+                updateSubmitButtonState();
+            });
+            
+            document.getElementById('drilling-count').addEventListener('input', function() {
+                let value = parseInt(this.value) || 0;
+                // 只有当用户输入了非零值时才应用限制
+                if (value !== 0) {
+                    if (value < 1) value = 1;
+                    if (value > 9) value = 9;
+                    this.value = value;
+                }
+                updateSubmitButtonState();
+            });
+            
+            document.getElementById('product-weight').addEventListener('input', function() {
+                let value = parseFloat(this.value) || 0;
+                // 产品重量可以为0.00，所以总是应用限制
+                if (value < 0.00) value = 0.00;
+                if (value > 50.00) value = 50.00;
+                this.value = value.toFixed(2);
+                updateSubmitButtonState();
+            });
+            
+            // 提交订单按钮
+            document.getElementById('submit-order-btn').addEventListener('click', showConfirmOrder);
+            
+            // 确认订单
+            document.getElementById('confirm-order').addEventListener('click', saveOrder);
+            
+            // 返回配置参数
+            document.getElementById('back-to-config').addEventListener('click', function() {
+                document.getElementById('confirm-order-modal').style.display = 'none';
+                document.getElementById('config-params-modal').style.display = 'flex';
+            });
+            
+            // 关闭确认订单弹窗
+            document.getElementById('close-confirm-order').addEventListener('click', function() {
+                document.getElementById('confirm-order-modal').style.display = 'none';
+            });
+            
+            // 关闭成功弹窗
+            document.getElementById('close-success').addEventListener('click', function() {
+                document.getElementById('success-modal').style.display = 'none';
+            });
+            
+            // 关闭删除成功弹窗
+            document.getElementById('close-delete-success').addEventListener('click', function() {
+                document.getElementById('delete-success-modal').style.display = 'none';
+            });
+            
+            // 关闭配置参数弹窗
+            document.getElementById('close-config-params').addEventListener('click', function() {
+                document.getElementById('config-params-modal').style.display = 'none';
+            });
+            
+            // 退出登录
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'signup.html';
+            });
+        }
+
+        // 加载并显示订单列表
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            const tbody = document.getElementById('orders-tbody');
+            tbody.innerHTML = '';
+            
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #999;">暂无订单数据</td></tr>';
+                return;
+            }
+            
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${order.orderNumber}</td>
+                    <td>${order.orderType}</td>
+                    <td>${order.userType}</td>
+                    <td>${order.username}</td>
+                    <td>${order.startTime || '-'}</td>
+                    <td>${order.orderTime}</td>
+                    <td>${order.quantity}</td>
+                    <td>${order.priority}</td>
+                    <td>${order.orderStatus}</td>
+                    <td><button class="delete-btn" onclick="deleteOrder('${order.orderNumber}')">删除</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 页面加载初始化
+        window.onload = function() {
+            if (!checkLogin()) return;
+            
+            updateUserDisplay();
+            setupNavigation();
+            bindEventListeners();
+            loadOrders(); // 加载订单列表
+        }
+    </script>
+</body>
+</html>

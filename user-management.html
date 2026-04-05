@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浙江省第三届技能大赛工业4.0项目 - 用户管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #fff9c4, #fff59d);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* 头部区域 */
+        .header {
+            background-color: #283593;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .welcome-text {
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* 主体布局 */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* 左侧导航栏 */
+        .sidebar {
+            width: 200px;
+            background-color: #f5f5f5;
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item:hover {
+            background-color: #e0e0e0;
+        }
+
+        .nav-item.active {
+            background-color: #283593;
+            color: white;
+        }
+
+        /* 右侧工作区域 */
+        .workspace {
+            flex: 1;
+            padding: 30px;
+        }
+
+        /* 用户管理主区域 */
+        .user-management-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #283593;
+            margin-bottom: 20px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .add-user-btn {
+            background-color: #00c853;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .add-user-btn:hover {
+            background-color: #00b248;
+        }
+
+        /* 用户表格 */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .users-table th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .users-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .edit-btn {
+            background-color: #2196f3;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background-color: #1976d2;
+        }
+
+        .reset-btn {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background-color: #f57c00;
+        }
+
+        .delete-btn {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            width: 400px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #283593;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: #00c853;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #00b248;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-danger {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #b71c1c;
+        }
+
+        /* 表单组 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 35px;
+            padding: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        /* 版权信息 */
+        .copyright {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部区域 -->
+    <div class="header">
+        <h1>浙江省第三届技能大赛工业4.0项目</h1>
+        <div class="user-info">
+            <span class="welcome-text" id="welcome-text">欢迎您，用户</span>
+            <button class="logout-btn" id="logout-btn">退出登录</button>
+        </div>
+    </div>
+
+    <!-- 主体布局 -->
+    <div class="main-container">
+        <!-- 左侧导航栏 -->
+        <div class="sidebar">
+            <a href="index.html" class="nav-item">首页</a>
+            <a href="data-monitoring.html" class="nav-item">数据监控</a>
+            <a href="orders.html" class="nav-item">订单</a>
+            <a href="order-query.html" class="nav-item">订单查询</a>
+            <a href="user-management.html" class="nav-item active">用户管理</a>
+        </div>
+
+        <!-- 右侧工作区域 -->
+        <div class="workspace">
+            <!-- 用户管理主区域 -->
+            <div class="user-management-section">
+                <div class="section-title">
+                    <span>用户管理</span>
+                    <button class="add-user-btn" id="add-user-btn">新增用户</button>
+                </div>
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>用户名</th>
+                            <th>用户类型</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        <!-- 用户数据将通过JavaScript动态加载 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增用户弹窗 -->
+    <div class="modal" id="add-user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">新增用户</div>
+                <button class="modal-btn btn-secondary" id="close-add-user">关闭窗口</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>登录账号</label>
+                    <input type="text" id="new-username" placeholder="登录账号">
+                </div>
+                <div class="form-group">
+                    <label>登录密码</label>
+                    <input type="password" id="new-password" placeholder="登录密码">
+                </div>
+                <div class="form-group">
+                    <label>用户类型</label>
+                    <select id="new-user-type">
+                        <option value="">选择用户类型</option>
+                        <option value="操作员">操作员</option>
+                        <option value="维修工">维修工</option>
+                        <option value="管理员">管理员</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-secondary" id="cancel-add-user">关闭窗口</button>
+                <button class="modal-btn btn-primary" id="save-new-user">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑用户弹窗 -->
+    <div class="modal" id="edit-user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">修改用户类型</div>
+                <button class="modal-btn btn-secondary" id="close-edit-user">关闭窗口</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="edit-username" readonly>
+                </div>
+                <div class="form-group">
+                    <label>用户类型</label>
+                    <select id="edit-user-type">
+                        <option value="操作员">操作员</option>
+                        <option value="维修工">维修工</option>
+                        <option value="管理员">管理员</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-secondary" id="cancel-edit-user">关闭窗口</button>
+                <button class="modal-btn btn-primary" id="save-edit-user">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重置密码确认弹窗 -->
+    <div class="modal" id="reset-password-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">重置用户密码</div>
+            </div>
+            <div class="modal-body">
+                <p>确定要将用户 <span id="reset-username"></span> 的密码重置为 <strong>2024</strong> 吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-secondary" id="cancel-reset-password">取消</button>
+                <button class="modal-btn btn-danger" id="confirm-reset-password">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除用户确认弹窗 -->
+    <div class="modal" id="delete-user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">删除用户</div>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除用户 <span id="delete-username"></span> 吗？此操作不可恢复！</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-secondary" id="cancel-delete-user">取消</button>
+                <button class="modal-btn btn-danger" id="confirm-delete-user">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 操作成功弹窗 -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">操作成功</div>
+            </div>
+            <div class="modal-body" id="success-message">
+                操作已成功完成！
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-primary" id="close-success">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="copyright">©版权归工业4.0项目xx号所有</div>
+
+    <script>
+        // 全局变量
+        let currentUser = null;
+
+        // 检查用户是否已登录
+        function checkLogin() {
+            const storedUser = localStorage.getItem('currentUser');
+            if (!storedUser) {
+                // 未登录，跳转到登录页面
+                window.location.href = 'signup.html';
+                return false;
+            }
+            currentUser = JSON.parse(storedUser);
+            return true;
+        }
+
+        // 更新用户信息显示
+        function updateUserDisplay() {
+            if (!currentUser) return;
+            
+            document.getElementById('welcome-text').innerText = `欢迎您，${currentUser.username}`;
+        }
+
+        // 验证新增用户表单
+        function validateAddUserForm() {
+            const username = document.getElementById('new-username').value.trim();
+            const password = document.getElementById('new-password').value.trim();
+            const userType = document.getElementById('new-user-type').value;
+            
+            return username && password && userType;
+        }
+
+        // 保存新用户
+        function saveNewUser() {
+            if (!validateAddUserForm()) {
+                alert('请填写完整的信息！');
+                return;
+            }
+            
+            const username = document.getElementById('new-username').value.trim();
+            const password = document.getElementById('new-password').value.trim();
+            const userType = document.getElementById('new-user-type').value;
+            
+            // 检查用户名是否已存在
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userExists = users.find(user => user.username === username);
+            if (userExists) {
+                alert('该用户名已存在！');
+                return;
+            }
+            
+            const newUser = { username, password, userType };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // 关闭弹窗，显示成功消息
+            document.getElementById('add-user-modal').style.display = 'none';
+            document.getElementById('success-message').innerText = '用户添加成功！';
+            document.getElementById('success-modal').style.display = 'flex';
+            
+            // 重新加载页面（简化处理）
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+        // 编辑用户
+        function editUser(username) {
+            if (username === 'ZheJiang' || username === 'GM') {
+                alert('不能编辑此用户！');
+                return;
+            }
+            
+            // 检查当前用户是否有权限编辑
+            if (currentUser.userType !== '超级管理员') {
+                alert('您没有权限编辑用户信息！');
+                return;
+            }
+            
+            document.getElementById('edit-username').value = username;
+            // 获取当前用户类型并设置下拉框
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.username === username);
+            if (user) {
+                document.getElementById('edit-user-type').value = user.userType;
+            }
+            
+            document.getElementById('edit-user-modal').style.display = 'flex';
+        }
+
+        // 保存编辑的用户
+        function saveEditUser() {
+            const username = document.getElementById('edit-username').value;
+            const userType = document.getElementById('edit-user-type').value;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.username === username);
+            if (userIndex !== -1) {
+                users[userIndex].userType = userType;
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                document.getElementById('edit-user-modal').style.display = 'none';
+                document.getElementById('success-message').innerText = '用户类型修改成功！';
+                document.getElementById('success-modal').style.display = 'flex';
+                
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            }
+        }
+
+        // 重置密码
+        function resetPassword(username) {
+            if (username === 'ZheJiang' || username === 'GM') {
+                alert('不能重置此用户密码！');
+                return;
+            }
+            
+            // 检查当前用户是否有权限重置密码
+            if (currentUser.userType !== '超级管理员') {
+                alert('您没有权限重置用户密码！');
+                return;
+            }
+            
+            document.getElementById('reset-username').innerText = username;
+            document.getElementById('reset-password-modal').style.display = 'flex';
+        }
+
+        // 确认重置密码
+        function confirmResetPassword() {
+            const username = document.getElementById('reset-username').innerText;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.username === username);
+            if (userIndex !== -1) {
+                users[userIndex].password = '2024';
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                document.getElementById('reset-password-modal').style.display = 'none';
+                document.getElementById('success-message').innerText = '用户密码已重置为2024！';
+                document.getElementById('success-modal').style.display = 'flex';
+            }
+        }
+
+        // 删除用户
+        function deleteUser(username) {
+            if (username === 'ZheJiang' || username === 'GM') {
+                alert('不能删除此用户！');
+                return;
+            }
+            
+            // 检查当前用户是否有权限删除
+            if (currentUser.userType !== '超级管理员') {
+                alert('您没有权限删除用户！');
+                return;
+            }
+            
+            document.getElementById('delete-username').innerText = username;
+            document.getElementById('delete-user-modal').style.display = 'flex';
+        }
+
+        // 确认删除用户
+        function confirmDeleteUser() {
+            const username = document.getElementById('delete-username').innerText;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const updatedUsers = users.filter(u => u.username !== username);
+            localStorage.setItem('users', JSON.stringify(updatedUsers));
+            
+            document.getElementById('delete-user-modal').style.display = 'none';
+            document.getElementById('success-message').innerText = '用户删除成功！';
+            document.getElementById('success-modal').style.display = 'flex';
+            
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+        // 绑定事件监听器
+        function bindEventListeners() {
+            // 新增用户按钮
+            document.getElementById('add-user-btn').addEventListener('click', function() {
+                document.getElementById('add-user-modal').style.display = 'flex';
+            });
+            
+            // 关闭新增用户弹窗
+            document.getElementById('close-add-user').addEventListener('click', function() {
+                document.getElementById('add-user-modal').style.display = 'none';
+            });
+            
+            document.getElementById('cancel-add-user').addEventListener('click', function() {
+                document.getElementById('add-user-modal').style.display = 'none';
+            });
+            
+            // 保存新用户
+            document.getElementById('save-new-user').addEventListener('click', saveNewUser);
+            
+            // 关闭编辑用户弹窗
+            document.getElementById('close-edit-user').addEventListener('click', function() {
+                document.getElementById('edit-user-modal').style.display = 'none';
+            });
+            
+            document.getElementById('cancel-edit-user').addEventListener('click', function() {
+                document.getElementById('edit-user-modal').style.display = 'none';
+            });
+            
+            // 保存编辑的用户
+            document.getElementById('save-edit-user').addEventListener('click', saveEditUser);
+            
+            // 重置密码取消
+            document.getElementById('cancel-reset-password').addEventListener('click', function() {
+                document.getElementById('reset-password-modal').style.display = 'none';
+            });
+            
+            // 确认重置密码
+            document.getElementById('confirm-reset-password').addEventListener('click', confirmResetPassword);
+            
+            // 删除用户取消
+            document.getElementById('cancel-delete-user').addEventListener('click', function() {
+                document.getElementById('delete-user-modal').style.display = 'none';
+            });
+            
+            // 确认删除用户
+            document.getElementById('confirm-delete-user').addEventListener('click', confirmDeleteUser);
+            
+            // 关闭成功弹窗
+            document.getElementById('close-success').addEventListener('click', function() {
+                document.getElementById('success-modal').style.display = 'none';
+            });
+            
+            // 退出登录
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'signup.html';
+            });
+        }
+
+        // 从localStorage加载用户数据
+        function loadUsers() {
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // 确保超级管理员 ZheJiang 存在且类型正确
+            const superAdminIndex = users.findIndex(user => user.username === 'ZheJiang');
+            if (superAdminIndex === -1) {
+                // 如果不存在，添加超级管理员
+                users.unshift({
+                    username: 'ZheJiang',
+                    password: 'admin',
+                    userType: '超级管理员'
+                });
+            } else {
+                // 如果存在，确保用户类型是超级管理员
+                users[superAdminIndex].userType = '超级管理员';
+            }
+            
+            // 确保管理员 GM 存在
+            const adminExists = users.find(user => user.username === 'GM');
+            if (!adminExists) {
+                users.unshift({
+                    username: 'GM',
+                    password: '2024',
+                    userType: '管理员'
+                });
+            }
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            return users;
+        }
+
+        // 渲染用户表格
+        function renderUsersTable() {
+            const users = loadUsers();
+            const tbody = document.getElementById('users-tbody');
+            let html = '';
+            
+            users.forEach(user => {
+                if (user.username === 'ZheJiang') {
+                    // 超级管理员（不可编辑）
+                    html += `
+                        <tr>
+                            <td>${user.username}</td>
+                            <td>${user.userType}</td>
+                            <td>
+                                <!-- 超级管理员没有操作按钮 -->
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    // 普通用户
+                    html += `
+                        <tr>
+                            <td>${user.username}</td>
+                            <td>${user.userType}</td>
+                            <td>
+                                <button class="action-btn edit-btn" onclick="editUser('${user.username}')">编辑</button>
+                                <button class="action-btn reset-btn" onclick="resetPassword('${user.username}')">重置密码</button>
+                                <button class="action-btn delete-btn" onclick="deleteUser('${user.username}')">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        // 页面加载初始化
+        window.onload = function() {
+            if (!checkLogin()) return;
+            
+            updateUserDisplay();
+            bindEventListeners();
+            renderUsersTable(); // 动态加载用户数据
+            
+            // 根据当前用户类型控制操作按钮的显示
+            const userType = currentUser.userType;
+            if (userType === '超级管理员') {
+                // 超级管理员可以看到所有操作按钮（包括对GM的操作）
+                const actionButtons = document.querySelectorAll('.action-btn');
+                actionButtons.forEach(btn => {
+                    btn.style.display = 'inline-block';
+                });
+                // 隐藏GM用户的操作按钮（超级管理员不能修改GM）
+                const gmRows = document.querySelectorAll('tr');
+                gmRows.forEach(row => {
+                    const usernameCell = row.cells[0];
+                    if (usernameCell && usernameCell.textContent === 'GM') {
+                        const actionCell = row.cells[2];
+                        if (actionCell) {
+                            actionCell.innerHTML = '';
+                        }
+                    }
+                });
+            } else if (userType === '管理员') {
+                // 管理员（GM）可以看到操作按钮，但不能重置密码和修改用户类型
+                const actionButtons = document.querySelectorAll('.action-btn');
+                actionButtons.forEach(btn => {
+                    if (btn.classList.contains('reset-btn') || btn.classList.contains('edit-btn')) {
+                        btn.style.display = 'none';
+                    } else {
+                        btn.style.display = 'inline-block';
+                    }
+                });
+                // 隐藏自己的操作按钮
+                const gmRows = document.querySelectorAll('tr');
+                gmRows.forEach(row => {
+                    const usernameCell = row.cells[0];
+                    if (usernameCell && usernameCell.textContent === 'GM') {
+                        const actionCell = row.cells[2];
+                        if (actionCell) {
+                            actionCell.innerHTML = '';
+                        }
+                    }
+                });
+            } else {
+                // 其他用户类型隐藏所有操作按钮
+                const actionButtons = document.querySelectorAll('.action-btn');
+                actionButtons.forEach(btn => {
+                    btn.style.display = 'none';
+                });
+            }
+        }
+    </script>
+</body>
+</html>

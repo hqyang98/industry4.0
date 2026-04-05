@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浙江省第三届技能大赛工业4.0项目 - 订单查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #fff9c4, #fff59d);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* 头部区域 */
+        .header {
+            background-color: #283593;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .welcome-text {
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        /* 主体布局 */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* 左侧导航栏 */
+        .sidebar {
+            width: 200px;
+            background-color: #f5f5f5;
+            padding: 20px 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item:hover {
+            background-color: #e0e0e0;
+        }
+
+        .nav-item.active {
+            background-color: #283593;
+            color: white;
+        }
+
+        /* 右侧工作区域 */
+        .workspace {
+            flex: 1;
+            padding: 30px;
+        }
+
+        /* 查询条件区域 */
+        .query-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #283593;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* 查询表单 */
+        .query-form {
+            display: flex;
+            gap: 20px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            height: 35px;
+            padding: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        .query-btn {
+            background-color: #00c853;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            height: 35px;
+        }
+
+        .query-btn:hover {
+            background-color: #00b248;
+        }
+
+        /* 订单表格 */
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .orders-table th,
+        .orders-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .orders-table th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .orders-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .orders-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* 订单状态样式 */
+        .status-pending {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        .status-ready {
+            color: #2196f3;
+            font-weight: bold;
+        }
+
+        .status-running {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .status-completed {
+            color: #9c27b0;
+            font-weight: bold;
+        }
+
+        /* 版权信息 */
+        .copyright {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部区域 -->
+    <div class="header">
+        <h1>浙江省第三届技能大赛工业4.0项目</h1>
+        <div class="user-info">
+            <span class="welcome-text" id="welcome-text">欢迎您，用户</span>
+            <button class="logout-btn" id="logout-btn">退出登录</button>
+        </div>
+    </div>
+
+    <!-- 主体布局 -->
+    <div class="main-container">
+        <!-- 左侧导航栏 -->
+        <div class="sidebar">
+            <a href="index.html" class="nav-item">首页</a>
+            <a href="data-monitoring.html" class="nav-item">数据监控</a>
+            <a href="orders.html" class="nav-item">订单</a>
+            <a href="order-query.html" class="nav-item active">订单查询</a>
+            <a href="#" class="nav-item" id="user-management-link">用户管理</a>
+        </div>
+
+        <!-- 右侧工作区域 -->
+        <div class="workspace">
+            <!-- 查询条件区域 -->
+            <div class="query-section">
+                <h2 class="section-title">订单查询条件</h2>
+                <div class="query-form">
+                    <div class="form-group">
+                        <label>查询方式</label>
+                        <select id="query-type">
+                            <option value="all">查询所有订单</option>
+                            <option value="user">按用户查询</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="username-group" style="display: none;">
+                        <label>用户名</label>
+                        <input type="text" id="query-username" placeholder="请输入用户名">
+                    </div>
+                    <button class="query-btn" id="search-btn">查询</button>
+                </div>
+            </div>
+
+            <!-- 订单结果表格 -->
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>订单编号</th>
+                        <th>订单类型</th>
+                        <th>用户类型</th>
+                        <th>用户名</th>
+                        <th>启动时间</th>
+                        <th>下单时间</th>
+                        <th>数量(个)</th>
+                        <th>优先级</th>
+                        <th>装配时间(秒)</th>
+                        <th>钻孔时间(秒)</th>
+                        <th>装配次数(次)</th>
+                        <th>钻孔次数(次)</th>
+                        <th>产品重量(克)</th>
+                        <th>订单用电量(瓦/时)</th>
+                        <th>订单用气量(升)</th>
+                        <th>订单状态</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-tbody">
+                    <!-- 示例数据 -->
+                    <tr>
+                        <td>ORD001</td>
+                        <td>10（红色杯体）</td>
+                        <td>操作员</td>
+                        <td>ZhangSan</td>
+                        <td>2026-04-02 10:30:00</td>
+                        <td>2026-04-02 10:25:00</td>
+                        <td>5</td>
+                        <td>装配优先</td>
+                        <td>30</td>
+                        <td>20</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>150.50</td>
+                        <td>120</td>
+                        <td>50</td>
+                        <td><span class="status-running">运行中</span></td>
+                    </tr>
+                    <tr>
+                        <td>ORD002</td>
+                        <td>01（黑色杯体）</td>
+                        <td>维修工</td>
+                        <td>LiSi</td>
+                        <td>-</td>
+                        <td>2026-04-02 09:15:00</td>
+                        <td>3</td>
+                        <td>称重优先</td>
+                        <td>25</td>
+                        <td>15</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>120.00</td>
+                        <td>80</td>
+                        <td>30</td>
+                        <td><span class="status-pending">待下发</span></td>
+                    </tr>
+                    <tr>
+                        <td>ORD003</td>
+                        <td>10（红色杯体）</td>
+                        <td>管理员</td>
+                        <td>WangWu</td>
+                        <td>2026-04-02 08:00:00</td>
+                        <td>2026-04-02 07:50:00</td>
+                        <td>10</td>
+                        <td>装配优先</td>
+                        <td>45</td>
+                        <td>30</td>
+                        <td>5</td>
+                        <td>3</td>
+                        <td>200.75</td>
+                        <td>200</td>
+                        <td>80</td>
+                        <td><span class="status-completed">已完成</span></td>
+                    </tr>
+                    <tr>
+                        <td>ORD004</td>
+                        <td>10（红色杯体）</td>
+                        <td>操作员</td>
+                        <td>ZhangSan</td>
+                        <td>-</td>
+                        <td>2026-04-02 14:30:00</td>
+                        <td>2</td>
+                        <td>装配优先</td>
+                        <td>20</td>
+                        <td>15</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>130.25</td>
+                        <td>90</td>
+                        <td>40</td>
+                        <td><span class="status-pending">待下发</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="copyright">©版权归工业4.0项目xx号所有</div>
+
+    <script>
+        // 全局变量
+        let currentUser = null;
+
+        // 检查用户是否已登录
+        function checkLogin() {
+            const storedUser = localStorage.getItem('currentUser');
+            if (!storedUser) {
+                // 未登录，跳转到登录页面
+                window.location.href = 'signup.html';
+                return false;
+            }
+            currentUser = JSON.parse(storedUser);
+            return true;
+        }
+
+        // 更新用户信息显示
+        function updateUserDisplay() {
+            if (!currentUser) return;
+            
+            document.getElementById('welcome-text').innerText = `欢迎您，${currentUser.username}`;
+        }
+
+        // 根据用户权限设置导航栏可见性
+        function setupNavigation() {
+            const userType = currentUser.userType;
+            
+            // 用户管理 - 仅超级管理员可以访问（GM管理员不能访问用户管理）
+            const userManagementLink = document.getElementById('user-management-link');
+            if (userType === '超级管理员') {
+                userManagementLink.href = 'user-management.html';
+                userManagementLink.style.display = 'block';
+            } else {
+                userManagementLink.style.display = 'none';
+            }
+        }
+
+        // 切换查询方式
+        function toggleQueryType() {
+            const queryType = document.getElementById('query-type').value;
+            const usernameGroup = document.getElementById('username-group');
+            
+            if (queryType === 'user') {
+                usernameGroup.style.display = 'flex';
+            } else {
+                usernameGroup.style.display = 'none';
+            }
+        }
+
+        // 从localStorage加载订单数据
+        function loadOrders() {
+            return JSON.parse(localStorage.getItem('orders') || '[]');
+        }
+
+        // 格式化订单状态显示
+        function formatOrderStatus(status) {
+            const statusMap = {
+                '待下发': '<span class="status-pending">待下发</span>',
+                '准备就绪': '<span class="status-ready">准备就绪</span>',
+                '运行中': '<span class="status-running">运行中</span>',
+                '已完成': '<span class="status-completed">已完成</span>'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 渲染订单表格
+        function renderOrdersTable(orders) {
+            const tbody = document.getElementById('orders-tbody');
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="16" style="text-align: center; padding: 20px;">暂无订单数据</td></tr>';
+                return;
+            }
+
+            let html = '';
+            orders.forEach(order => {
+                html += `
+                    <tr>
+                        <td>${order.orderNumber || '-'}</td>
+                        <td>${order.orderType || '-'}</td>
+                        <td>${order.userType || '-'}</td>
+                        <td>${order.username || '-'}</td>
+                        <td>${order.startTime || '-'}</td>
+                        <td>${order.orderTime || '-'}</td>
+                        <td>${order.quantity || '0'}</td>
+                        <td>${order.priority || '-'}</td>
+                        <td>${order.assemblyTime || '0'}</td>
+                        <td>${order.drillingTime || '0'}</td>
+                        <td>${order.assemblyCount || '0'}</td>
+                        <td>${order.drillingCount || '0'}</td>
+                        <td>${order.productWeight || '0.00'}</td>
+                        <td>${order.electricityUsage || '0'}</td>
+                        <td>${order.gasUsage || '0'}</td>
+                        <td>${formatOrderStatus(order.orderStatus)}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // 执行查询
+        function executeQuery() {
+            const queryType = document.getElementById('query-type').value;
+            const username = document.getElementById('query-username').value.trim();
+            
+            if (queryType === 'user' && !username) {
+                alert('请输入用户名进行查询！');
+                return;
+            }
+
+            const allOrders = loadOrders();
+            let filteredOrders = [];
+
+            if (queryType === 'all') {
+                filteredOrders = allOrders;
+            } else if (queryType === 'user') {
+                filteredOrders = allOrders.filter(order => 
+                    order.username && order.username.toLowerCase().includes(username.toLowerCase())
+                );
+            }
+
+            renderOrdersTable(filteredOrders);
+        }
+
+        // 页面初始化时加载所有订单
+        function initPage() {
+            const allOrders = loadOrders();
+            renderOrdersTable(allOrders);
+        }
+
+        // 绑定事件监听器
+        function bindEventListeners() {
+            // 查询方式切换
+            document.getElementById('query-type').addEventListener('change', toggleQueryType);
+            
+            // 查询按钮
+            document.getElementById('search-btn').addEventListener('click', executeQuery);
+            
+            // 退出登录
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'signup.html';
+            });
+        }
+
+        // 页面加载初始化
+        window.onload = function() {
+            if (!checkLogin()) return;
+            
+            updateUserDisplay();
+            setupNavigation();
+            bindEventListeners();
+            initPage(); // 初始化页面数据
+        }
+    </script>
+</body>
+</html>
